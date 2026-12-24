@@ -122,13 +122,23 @@
           </div>
 
           <div id="login-fields" class="hidden space-y-4">
-            <!-- Filter Kelas -->
+            <!-- Pilih Kelas -->
             <div>
               <label for="select-kelas" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Filter Kelas
+                Kelas <span class="text-rose-500">*</span>
               </label>
-              <select id="select-kelas" onchange="filterStudentsByClass()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 transition">
-                <option value="ALL">Semua Kelas</option>
+              <select id="select-kelas" required onchange="filterStudentsByClass()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 transition">
+                <option value="">-- Pilih Kelas --</option>
+              </select>
+            </div>
+
+            <!-- Pilih Nama Siswa -->
+            <div>
+              <label for="select-siswa" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Nama Siswa <span class="text-rose-500">*</span>
+              </label>
+              <select id="select-siswa" required disabled onchange="onStudentSelected()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 disabled:cursor-not-allowed transition">
+                <option value="">-- Pilih Kelas Terlebih Dahulu --</option>
               </select>
             </div>
 
@@ -1483,9 +1493,9 @@
     function populateClassAndStudentDropdowns() {
       const kelasSelect = document.getElementById("select-kelas");
       const classes = [...new Set(studentList.map(s => s.kelas).filter(Boolean))].sort();
-      kelasSelect.innerHTML = `<option value="ALL">Semua Kelas (${studentList.length} Siswa)</option>`;
+      kelasSelect.innerHTML = `<option value="">-- Pilih Kelas --</option>`;
       classes.forEach(k => {
-        kelasSelect.innerHTML += `<option value="${escapeHtml(k)}">Kelas ${escapeHtml(k)}</option>`;
+        kelasSelect.innerHTML += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`;
       });
       filterStudentsByClass();
     }
@@ -1493,13 +1503,19 @@
     function filterStudentsByClass() {
       const selectedKelas = document.getElementById("select-kelas").value;
       const siswaSelect = document.getElementById("select-siswa");
-      const filtered = selectedKelas === "ALL"
-        ? studentList
-        : studentList.filter(s => s.kelas === selectedKelas);
 
+      if (!selectedKelas) {
+        siswaSelect.innerHTML = `<option value="">-- Pilih Kelas Terlebih Dahulu --</option>`;
+        siswaSelect.disabled = true;
+        onStudentSelected();
+        return;
+      }
+
+      const filtered = studentList.filter(s => s.kelas === selectedKelas);
+      siswaSelect.disabled = false;
       siswaSelect.innerHTML = `<option value="">-- Pilih Nama Ananda --</option>`;
       filtered.forEach(s => {
-        siswaSelect.innerHTML += `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)} (${escapeHtml(s.kelas)})</option>`;
+        siswaSelect.innerHTML += `<option value="${escapeHtml(s.id)}">${escapeHtml(s.nama)}</option>`;
       });
       onStudentSelected();
     }
